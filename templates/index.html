@@ -23,12 +23,10 @@
   --ink3:        #7c7f8e;
   --ink4:        #a8aab8;
 
-  /* accent */
   --teal:        #0f5a4a;
   --teal-mid:    #1a8a70;
   --teal-light:  #e6f4f0;
 
-  /* semantic */
   --red:         #7a1515;
   --red-mid:     #b83030;
   --red-bg:      #fff1f1;
@@ -71,6 +69,60 @@ body {
   font-size: 14px;
   line-height: 1.6;
 }
+
+/* ═══════════════════════════════════════
+   PRINT STYLES — result card only
+═══════════════════════════════════════ */
+@media print {
+  /* Hide everything */
+  body * { visibility: hidden; }
+
+  /* Show only result card and its children */
+  #resultCard,
+  #resultCard * { visibility: visible; }
+
+  /* Position result card to fill the page */
+  #resultCard {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    display: block !important;
+  }
+
+  /* Hide action buttons inside result card */
+  .action-row { display: none !important; }
+
+  /* Print header injected by JS */
+  .print-header {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 26px;
+    border-bottom: 2px solid #111318;
+    margin-bottom: 0;
+  }
+  .print-header-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .print-header-sub {
+    font-size: 11px;
+    color: #7c7f8e;
+    margin-left: auto;
+  }
+
+  /* Page breaks */
+  .result-grid   { page-break-inside: avoid; }
+  .result-bottom { page-break-inside: avoid; }
+}
+
+/* Hide print-header in normal view */
+.print-header { display: none; }
 
 /* ═══════════════════════════════════════
    LAYOUT
@@ -662,7 +714,7 @@ body {
 .img-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* ═══════════════════════════════════════
-   RISK SCALE BAR (decorative footer)
+   RISK SCALE BAR
 ═══════════════════════════════════════ */
 .risk-scale {
   display: flex;
@@ -773,7 +825,6 @@ body {
     </div>
   </div>
   <div class="sb-group-label">🩺 Screening Guidelines</div>
-  <!-- <h3>🩺 Screening Guidelines</h3> -->
   <div class="sb-card">
   <ul>
     <li>Ensure adequate lighting.</li>
@@ -902,6 +953,13 @@ body {
   <!-- ══ RESULT CARD ══════════════════════════════════════════════ -->
   <div class="result-card" id="resultCard">
 
+    <!-- Print header (only visible when printing) -->
+    <div class="print-header" id="printHeader">
+      <span style="font-size:20px;">🛡️</span>
+      <span class="print-header-title">OralGuard — Analysis Report</span>
+      <span class="print-header-sub" id="printHeaderMeta"></span>
+    </div>
+
     <!-- Verdict -->
     <div class="verdict-banner">
       <div class="verdict-icon" id="verdictIcon">
@@ -967,7 +1025,7 @@ body {
         </div>
 
         <div class="action-row">
-          <button class="btn-action" onclick="window.print()">
+          <button class="btn-action" onclick="printResult()">
             <svg viewBox="0 0 14 14" fill="none"><rect x="2" y="4" width="10" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M4 4V2h6v2" stroke="currentColor" stroke-width="1.2"/><path d="M4 9h6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
             Print / Save as PDF
           </button>
@@ -1158,7 +1216,7 @@ function renderResult(data) {
     document.getElementById('cancerBar').style.width   = data.cancer_prob + '%';
     document.getElementById('noCancerBar').style.width = data.no_cancer_prob + '%';
 
-    /* ── Gauge ring  (circumference = 2π×42 ≈ 263.89) ── */
+    /* ── Gauge ring ── */
     const arc    = document.getElementById('gaugeArc');
     const offset = 263.89 * (1 - data.confidence / 100);
     arc.style.strokeDashoffset = offset;
@@ -1188,19 +1246,31 @@ function renderResult(data) {
   document.getElementById('resultThumb').src = data.image_src;
 
   /* ── Meta ── */
+  const analysedAt = new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
   document.getElementById('metaSession').textContent = SESSION_ID;
   document.getElementById('metaPatient').textContent =
     document.getElementById('patientName').value.trim() || 'Not provided';
   document.getElementById('metaSite').textContent =
     document.getElementById('patientSite').value || 'Not specified';
-  document.getElementById('metaTime').textContent =
-    new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  document.getElementById('metaTime').textContent = analysedAt;
+
+  /* ── Update print header meta ── */
+  document.getElementById('printHeaderMeta').textContent =
+    `Session: ${SESSION_ID}  ·  ${new Date().toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' })}  ·  ${analysedAt}`;
 
   /* ── Show card & scroll ── */
   document.getElementById('resultCard').classList.add('show');
   setTimeout(() => {
     document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, 80);
+}
+
+/* ─────────────────────────────────────────
+   PRINT — result card only
+───────────────────────────────────────── */
+function printResult() {
+  if (!lastResult) return;
+  window.print();
 }
 
 /* ─────────────────────────────────────────
