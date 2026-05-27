@@ -2,7 +2,8 @@
 OralGuard is an AI-powered oral cancer screening and clinical decision support system developed using Deep Learning, Flask, TensorFlow, and MobileNetV2.
 The application allows healthcare professionals or users to upload oral lesion images and receive:
 
-Cancer / No-Cancer prediction
+
+* Point 1 Cancer / No-Cancer prediction
 Confidence score
 Risk-level assessment
 Clinical recommendation
