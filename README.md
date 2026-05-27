@@ -1,4 +1,4 @@
-# Oral-Cancer-Detection-Using-Deep-Learning
+#🛡️ Oral-Cancer-Detection-Using-Deep-Learning
 OralGuard is an AI-powered oral cancer screening and clinical decision support system developed using Deep Learning, Flask, TensorFlow, and MobileNetV2.
 The application allows healthcare professionals or users to upload oral lesion images and receive:
 
@@ -10,3 +10,12 @@ The application allows healthcare professionals or users to upload oral lesion i
 * Printable and exportable reports
 
 The project uses a MobileNetV2 deep learning model trained for binary classification of oral lesion images.
+
+#🧠 Technologies Used
+Frontend
+* HTML
+* CSS
+Backend
+* Python
+* Flask
+
